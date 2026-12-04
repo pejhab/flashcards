@@ -309,4 +309,166 @@
         hint: "Followed by the noun 'car'."
       },
       {
-        before: "She paid 2
+        before: "She paid 200 ",
+        after: " for a leather jacket. (dollar)",
+        answer: "dollars",
+        hint: "Standalone amount after '200'."
+      },
+      {
+        before: "They took a three-",
+        after: " train journey across the countryside. (hour)",
+        answer: "hour",
+        hint: "Hyphenated modifier before 'train journey'."
+      },
+      {
+        before: "The parcel weighs five ",
+        after: " and needs extra postage. (kilogram)",
+        answer: "kilograms",
+        hint: "Weight measurement after 'five'."
+      },
+      {
+        before: "We stayed in a five-",
+        after: " hotel near the harbour. (star)",
+        answer: "star",
+        hint: "Hyphenated modifier before 'hotel'."
+      },
+      {
+        before: "He has been waiting for over twenty ",
+        after: " for the bus. (minute)",
+        answer: "minutes",
+        hint: "Duration after 'twenty'."
+      },
+      {
+        before: "She booked a two-",
+        after: " flight to Lisbon. (hour)",
+        answer: "hour",
+        hint: "Hyphenated modifier before 'flight'."
+      },
+      {
+        before: "The suitcase costs eighty ",
+        after: " at the shop. (euro)",
+        answer: "euros",
+        hint: "Price after 'eighty'."
+      },
+      {
+        before: "They rented a ten-",
+        after: " cabin in the mountains. (minute)",
+        answer: "minute",
+        hint: "Hyphenated modifier before 'cabin'."
+      },
+      {
+        before: "We walked for thirty ",
+        after: " along the river. (minute)",
+        answer: "minutes",
+        hint: "Time period after 'thirty'."
+      }
+    ];
+
+    let order = CARDS.map((_, idx) => idx);
+    let currentPos = 0;
+    let isFlipped = false;
+    let hintVisible = false;
+
+    const cardEl = document.getElementById("flashcard");
+    const frontEl = document.getElementById("cardFront");
+    const backEl = document.getElementById("cardBack");
+    const hintBoxEl = document.getElementById("hintBox");
+    const progressPillEl = document.getElementById("progressPill");
+    const progressBarEl = document.getElementById("progressBar");
+    const numFrontEl = document.getElementById("cardNumberFront");
+    const numBackEl = document.getElementById("cardNumberBack");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const flipBtn = document.getElementById("flipBtn");
+    const hintBtn = document.getElementById("hintBtn");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+
+    function renderCard() {
+      const cardIndex = order[currentPos];
+      const item = CARDS[cardIndex];
+      const displayNum = currentPos + 1;
+
+      isFlipped = false;
+      hintVisible = false;
+      cardEl.classList.remove("is-flipped");
+      hintBoxEl.classList.remove("visible");
+      hintBoxEl.textContent = `Hint: ${item.hint}`;
+      hintBtn.textContent = "Show Hint";
+
+      frontEl.innerHTML = `${item.before}<span class="blank-slot">______</span>${item.after}`;
+      backEl.innerHTML = `${item.before}<strong class="answer-highlight">${item.answer}</strong>${item.after}`;
+
+      progressPillEl.textContent = `Card ${displayNum} of ${CARDS.length}`;
+      progressBarEl.style.width = `${(displayNum / CARDS.length) * 100}%`;
+      numFrontEl.textContent = `#${displayNum}`;
+      numBackEl.textContent = `#${displayNum}`;
+
+      prevBtn.disabled = currentPos === 0;
+      nextBtn.disabled = currentPos === CARDS.length - 1;
+    }
+
+    function toggleFlip() {
+      isFlipped = !isFlipped;
+      cardEl.classList.toggle("is-flipped", isFlipped);
+    }
+
+    function toggleHint() {
+      hintVisible = !hintVisible;
+      hintBoxEl.classList.toggle("visible", hintVisible);
+      hintBtn.textContent = hintVisible ? "Hide Hint" : "Show Hint";
+    }
+
+    function goNext() {
+      if (currentPos < CARDS.length - 1) {
+        currentPos += 1;
+        renderCard();
+      }
+    }
+
+    function goPrev() {
+      if (currentPos > 0) {
+        currentPos -= 1;
+        renderCard();
+      }
+    }
+
+    function shuffleDeck() {
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      currentPos = 0;
+      renderCard();
+    }
+
+    cardEl.addEventListener("click", toggleFlip);
+    flipBtn.addEventListener("click", toggleFlip);
+    prevBtn.addEventListener("click", goPrev);
+    nextBtn.addEventListener("click", goNext);
+    hintBtn.addEventListener("click", toggleHint);
+    shuffleBtn.addEventListener("click", shuffleDeck);
+
+    document.addEventListener("keydown", (event) => {
+      if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        goNext();
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        goPrev();
+      } else if (event.key === " " || event.key === "Enter") {
+        if (document.activeElement === cardEl || document.activeElement === document.body) {
+          event.preventDefault();
+          toggleFlip();
+        }
+      } else if (event.key.toLowerCase() === "h") {
+        event.preventDefault();
+        toggleHint();
+      }
+    });
+
+    renderCard();
+  </script>
+</body>
+</html>
